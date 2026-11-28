@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#f97316" />
+    <title>Catálogo - Sanso Supply</title>
+    <style>
+      :root {
+        --primary: #f97316;
+        --primary-dark: #ea580c;
+        --primary-soft: #fff7ed;
+        --accent: #16a34a;
+        --accent-soft: #dcfce7;
+        --bg: #fffaf5;
+        --card: #ffffff;
+        --text: #1c1917;
+        --muted: #57534e;
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --border: #fed7aa;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding-bottom: 100px;
+      }
+
+      header {
+        background: var(--primary);
+        color: #ffffff;
+        padding: 16px 16px 14px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        gap: 8px;
+      }
+
+      .header-top h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .badge-info {
+        background: #ffffff;
+        color: var(--primary-dark);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .search-box {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ffffff;
+        border-radius: 10px;
+        font-size: 1rem;
+        outline: none;
+        background: #ffffff;
+        color: var(--text);
+      }
+
+      .filtros {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 12px 16px 4px;
+        scrollbar-width: none;
+      }
+      .filtros::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .chip.active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      .contenedor {
+        padding: 12px 16px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 640px) {
+        .contenedor {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .cat-tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-bottom: 6px;
+      }
+
+      .prod-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .prod-desc {
+        margin: 4px 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+        gap: 8px;
+      }
+
+      .prod-price {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 4px 10px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .estado {
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+
+      .disponible {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .agotado {
+        color: var(--danger);
+        background: var(--danger-soft);
+      }
+
+      .btn-add {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: none;
+        background: var(--primary);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+      .btn-add:disabled {
+        background: #e7e5e4;
+        color: #78716c;
+        cursor: not-allowed;
+      }
+
+      /* Barra flotante del carrito */
+      .cart-bar {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        background: var(--accent);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+        z-index: 20;
+        cursor: pointer;
+      }
+
+      .cart-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .cart-count {
+        background: #ffffff;
+        color: var(--accent);
+        padding: 2px 9px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+
+      .cart-total {
+        font-size: 1.05rem;
+        font-weight: 800;
+      }
+
+      /* Modal Carrito y Checkout */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(28, 25, 23, 0.55);
+        display: none;
+        align-items: flex-end;
+        z-index: 30;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-sheet {
+        background: #ffffff;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        padding: 20px;
+        animation: slideUp 0.22s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .modal-header h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        color: var(--primary-dark);
+      }
+
+      .btn-close {
+        border: 1px solid var(--border);
+        background: var(--primary-soft);
+        color: var(--text);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 8px;
+      }
+
+      .cart-item-info {
+        flex: 1;
+      }
+
+      .cart-item-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin: 0;
+      }
+
+      .cart-item-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .qty-box {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-mini {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .form-section {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 2px solid var(--primary-soft);
+      }
+
+      .form-section h3 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        color: var(--accent);
+      }
+
+      .form-group {
+        margin-bottom: 12px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.98rem;
+        background: #ffffff;
+        color: var(--text);
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin: 14px 0 10px;
+        color: var(--text);
+      }
+
+      .btn-whatsapp {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .vacio {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 16px;
+        grid-column: 1 / -1;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 86px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--primary-dark);
+        color: #ffffff;
+        padding: 10px 18px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        z-index: 50;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-top">
+        <h1>Catálogo Sanso Supply</h1>
+        <span class="badge-info" id="totalArticulos">0 artículos</span>
+      </div>
+      <input
+        type="search"
+        id="buscador"
+        class="search-box"
+        placeholder="¿Qué artículo buscas hoy?"
+        oninput="renderizar()"
+      />
+    </header>
+
+    <div class="filtros" id="filtrosCat">
+      <button class="chip active" onclick="setFiltro('Todos', this)">
+        Todos
+      </button>
+      <button class="chip" onclick="setFiltro('Cuadernos', this)">
+        📓 Cuadernos
+      </button>
+      <button class="chip" onclick="setFiltro('Escritura', this)">
+        🖊️ Escritura
+      </button>
+      <button class="chip" onclick="setFiltro('Papelería', this)">
+        📄 Papelería
+      </button>
+      <button class="chip" onclick="setFiltro('Arte', this)">Arte</button>
+      <button class="chip" onclick="setFiltro('Oficina', this)">
+        📎 Oficina
+      </button>
+    </div>
+
+    <main class="contenedor" id="catalogo"></main>
+
+    <div class="cart-bar" onclick="abrirCarrito()">
+      <div class="cart-bar-left">
+        <span>🛒 Carrito</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <span class="cart-total" id="cartBarTotal">$0.00</span>
+    </div>
+
+    <!-- Modal Carrito y Datos del Cliente -->
+    <div
+      class="modal-backdrop"
+      id="cartModal"
+      onclick="cerrarCarritoFondo(event)"
+    >
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>🛒 Tu pedido</h2>
+          <button class="btn-close" onclick="cerrarCarrito()">✕</button>
+        </div>
+
+        <div id="cartItemsContainer"></div>
+
+        <div class="form-section">
+          <h3>Datos de entrega (obligatorios)</h3>
+
+          <div class="form-group">
+            <label>Nombre completo *</label>
+            <input
+              type="text"
+              id="cliNombre"
+              class="form-control"
+              placeholder="Ej. María Pérez Gómez"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Número de teléfono / WhatsApp *</label>
+            <input
+              type="tel"
+              id="cliNumero"
+              class="form-control"
+              placeholder="Ej. 809-555-1234"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Correo electrónico *</label>
+            <input
+              type="email"
+              id="cliCorreo"
+              class="form-control"
+              placeholder="Ej. maria@correo.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Dirección exacta *</label>
+            <textarea
+              id="cliDireccion"
+              class="form-control"
+              rows="2"
+              placeholder="Calle, número, sector, referencia..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Fecha deseada de entrega *</label>
+            <input type="date" id="cliFecha" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span>Total a pagar:</span>
+          <span id="modalTotal">$0.00</span>
+        </div>
+
+        <button
+          class="btn-whatsapp"
+          id="btnEnviarPedido"
+          onclick="enviarPedidoWhatsApp()"
+        >
+          Pedir por WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const SUPABASE_URL = "https://bjeseariqvjtkspwugmq.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_ZkHR8_WCujEtrc_SA4NSug_2PLsILhs";
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Pon aquí el número de WhatsApp de tu tienda con código de país (ej. 18095551234)
+      const WHATSAPP_TIENDA = "";
+      const CART_KEY = "sanso_carrito_v1";
+
+      let productos = [];
+      let carrito = [];
+      let filtroActual = "Todos";
+
+      function cargarCarritoLocal() {
+        try {
+          const raw = localStorage.getItem(CART_KEY);
+          carrito = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(carrito)) carrito = [];
+        } catch (e) {
+          carrito = [];
+        }
+        actualizarResumenCarrito();
+      }
+
+      function guardarCarritoLocal() {
+        localStorage.setItem(CART_KEY, JSON.stringify(carrito));
+        actualizarResumenCarrito();
+      }
+
+      function actualizarResumenCarrito() {
+        const totalCant = carrito.reduce(
+          (acc, item) => acc + Number(item.cantidad),
+          0,
+        );
+        const totalMonto = carrito.reduce(
+          (acc, item) => acc + Number(item.precio) * Number(item.cantidad),
+          0,
+        );
+
+        document.getElementById("cartCount").textContent = totalCant;
+        document.getElementById("cartBarTotal").textContent =
+          `$${totalMonto.toFixed(2)}`;
+        document.getElementById("modalTotal").textContent =
+          `$${totalMonto.toFixed(2)}`;
+      }
+
+      function agregarAlCarrito(id) {
+        const prod = productos.find((p) => Number(p.id) === Number(id));
+        if (!prod || Number(prod.stock) <= 0) {
+          mostrarToast("Artículo agotado");
+          return;
+        }
+
+        const existente = carrito.find(
+          (item) => Number(item.id) === Number(id),
+        );
+        const maxStock = Number(prod.stock);
+
+        if (existente) {
+          if (existente.cantidad >= maxStock) {
+            mostrarToast(`Máximo disponible: ${maxStock}`);
+            return;
+          }
+          existente.cantidad += 1;
+        } else {
+          carrito.push({
+            id: Number(prod.id),
+            nombre: prod.nombre,
+            precio: Number(prod.precio),
+            stockMax: maxStock,
+            cantidad: 1,
+          });
+        }
+
+        guardarCarritoLocal();
+        mostrarToast(`Agregado: ${prod.nombre}`);
+        if (document.getElementById("cartModal").classList.contains("open")) {
+          renderCarritoModal();
+        }
+      }
+
+      function cambiarCantidadCarrito(id, delta) {
+        const idx = carrito.findIndex((item) => Number(item.id) === Number(id));
+        if (idx === -1) return;
+
+        const item = carrito[idx];
+        const nuevaCant = item.cantidad + delta;
+
+        if (nuevaCant <= 0) {
+          carrito.splice(idx, 1);
+        } else if (nuevaCant > item.stockMax) {
+          mostrarToast(`Máximo disponible: ${item.stockMax}`);
+          return;
+        } else {
+          item.cantidad = nuevaCant;
+        }
+
+        guardarCarritoLocal();
+        renderCarritoModal();
+      }
+
+      function abrirCarrito() {
+        const hoy = new Date().toISOString().split("T")[0];
+        const fechaInput = document.getElementById("cliFecha");
+        if (!fechaInput.value) {
+          fechaInput.min = hoy;
+          fechaInput.value = hoy;
+        }
+        renderCarritoModal();
+        document.getElementById("cartModal").classList.add("open");
+      }
+
+      function cerrarCarrito() {
+        document.getElementById("cartModal").classList.remove("open");
+      }
+
+      function cerrarCarritoFondo(e) {
+        if (e.target.id === "cartModal") cerrarCarrito();
+      }
+
+      function renderCarritoModal() {
+        const cont = document.getElementById("cartItemsContainer");
+        if (carrito.length === 0) {
+          cont.innerHTML = `<p style="text-align:center; color:#57534e; padding:16px 0;">Tu carrito está vacío. Agrega artículos del catálogo.</p>`;
+          actualizarResumenCarrito();
+          return;
+        }
+
+        cont.innerHTML = carrito
+          .map((item) => {
+            const sub = (Number(item.precio) * Number(item.cantidad)).toFixed(
+              2,
+            );
+            return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <p class="cart-item-title">${escapeHTML(item.nombre)}</p>
+              <span class="cart-item-sub">$${Number(item.precio).toFixed(2)} c/u · Subtotal: $${sub}</span>
+            </div>
+            <div class="qty-box">
+              <button class="btn-mini" onclick="cambiarCantidadCarrito(${item.id}, -1)">−</button>
+              <strong style="min-width:22px; text-align:center;">${item.cantidad}</strong>
+              <button class="btn-mini" onclick="cambiarCantidadCarrito(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+        actualizarResumenCarrito();
+      }
+
+      async function enviarPedidoWhatsApp() {
+        if (carrito.length === 0) {
+          mostrarToast("Agrega al menos un artículo al carrito");
+          return;
+        }
+
+        const nombre = document.getElementById("cliNombre").value.trim();
+        const numero = document.getElementById("cliNumero").value.trim();
+        const correo = document.getElementById("cliCorreo").value.trim();
+        const direccion = document.getElementById("cliDireccion").value.trim();
+        const fechaEntrega = document.getElementById("cliFecha").value.trim();
+
+        if (!nombre || !numero || !correo || !direccion || !fechaEntrega) {
+          mostrarToast("Completa todos los datos de entrega");
+          return;
+        }
+
+        const btn = document.getElementById("btnEnviarPedido");
+        btn.disabled = true;
+        btn.textContent = "Registrando pedido...";
+
+        try {
+          const totalMonto = carrito.reduce(
+            (acc, item) => acc + Number(item.precio) * Number(item.cantidad),
+            0,
+          );
+
+          const { data, error } = await supabase
+            .from("pedidos")
+            .insert([
+              {
+                cliente_nombre: nombre,
+                cliente_telefono: numero,
+                cliente_correo: correo,
+                cliente_direccion: direccion,
+                fecha_entrega: fechaEntrega,
+                items_json: carrito,
+                total: Number(totalMonto.toFixed(2)),
+                estado: "Pendiente",
+              },
+            ])
+            .select("id")
+            .single();
+
+          if (error) {
+            mostrarToast("No se pudo registrar: " + error.message);
+            return;
+          }
+
+          const pedidoId = data?.id || "";
+          const detalleItems = carrito
+            .map((item) => {
+              const sub = (Number(item.precio) * Number(item.cantidad)).toFixed(
+                2,
+              );
+              return `• ${item.cantidad}x ${item.nombre} ($${sub})`;
+            })
+            .join("\n");
+
+          const mensaje =
+            `🛍️ *Nuevo Pedido - Sanso Supply*\n` +
+            `Pedido #${pedidoId}\n\n` +
+            `👤 *Cliente:* ${nombre}\n` +
+            `📞 *Teléfono:* ${numero}\n` +
+            `✉️ *Correo:* ${correo}\n` +
+            `📍 *Dirección:* ${direccion}\n` +
+            `📅 *Fecha de entrega:* ${fechaEntrega}\n\n` +
+            `📦 *Artículos:*\n${detalleItems}\n\n` +
+            `💰 *Total:* $${totalMonto.toFixed(2)}`;
+
+          const telefonoDestino = (WHATSAPP_TIENDA || "18092747715").replace(
+            /\D/g,
+            "",
+          );
+          const urlWa = telefonoDestino
+            ? `https://wa.me/${telefonoDestino}?text=${encodeURIComponent(mensaje)}`
+            : `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+
+          carrito = [];
+          guardarCarritoLocal();
+          cerrarCarrito();
+          mostrarToast(`Pedido #${pedidoId} registrado`);
+          window.open(urlWa, "_blank");
+        } catch (e) {
+          mostrarToast("Error de conexión al enviar pedido");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "📲 Pedir por WhatsApp";
+        }
+      }
+
+      function parsearProducto(p) {
+        const descRaw = p.descripcion || "";
+        const match = descRaw.match(/^\[(.*?)\]\s*(.*)$/);
+        return {
+          ...p,
+          categoria: match ? match[1] : "General",
+          descLimpia: match ? match[2] : descRaw,
+        };
+      }
+
+      async function cargarCatalogo() {
+        try {
+          const { data, error } = await supabase
+            .from("inventario")
+            .select("*")
+            .order("id", { ascending: true });
+
+          if (error) {
+            document.getElementById("catalogo").innerHTML =
+              `<p class="vacio">No se pudo cargar el catálogo en este momento.</p>`;
+            return;
+          }
+
+          productos = (data || []).map(parsearProducto);
+          renderizar();
+        } catch (e) {
+          document.getElementById("catalogo").innerHTML =
+            `<p class="vacio">No se pudo cargar el catálogo en este momento.</p>`;
+        }
+      }
+
+      function setFiltro(cat, btn) {
+        filtroActual = cat;
+        document
+          .querySelectorAll(".chip")
+          .forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderizar();
+      }
+
+      function renderizar() {
+        const texto = document
+          .getElementById("buscador")
+          .value.toLowerCase()
+          .trim();
+        const cont = document.getElementById("catalogo");
+
+        const filtrados = productos.filter((p) => {
+          const coincideTexto =
+            p.nombre.toLowerCase().includes(texto) ||
+            p.descLimpia.toLowerCase().includes(texto);
+          if (!coincideTexto) return false;
+          if (filtroActual === "Todos") return true;
+          return p.categoria === filtroActual;
+        });
+
+        document.getElementById("totalArticulos").textContent =
+          `${filtrados.length} artículos`;
+
+        if (filtrados.length === 0) {
+          cont.innerHTML = `<p class="vacio">No encontramos artículos con ese filtro.</p>`;
+          return;
+        }
+
+        cont.innerHTML = filtrados
+          .map((p) => {
+            const hayStock = Number(p.stock) > 0;
+            return `
+          <article class="card">
+            <div>
+              <span class="cat-tag">${escapeHTML(p.categoria)}</span>
+              <h2 class="prod-title">${escapeHTML(p.nombre)}</h2>
+              ${p.descLimpia ? `<p class="prod-desc">${escapeHTML(p.descLimpia)}</p>` : ""}
+            </div>
+
+            <div>
+              <div class="card-bottom" style="margin-bottom:10px;">
+                <span class="prod-price">$${Number(p.precio).toFixed(2)}</span>
+                <span class="estado ${hayStock ? "disponible" : "agotado"}">
+                  ${hayStock ? "Disponible" : "Agotado"}
+                </span>
+              </div>
+              <button class="btn-add" ${hayStock ? "" : "disabled"} onclick="agregarAlCarrito(${p.id})">
+                ${hayStock ? "+ Agregar al carrito" : "Sin stock"}
+              </button>
+            </div>
+          </article>
+        `;
+          })
+          .join("");
+      }
+
+      function mostrarToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function escapeHTML(str) {
+        return String(str).replace(
+          /[&<>'"]/g,
+          (tag) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "'": "&#39;",
+              '"': "&quot;",
+            })[tag],
+        );
+      }
+
+      // Exponer funciones al ámbito global para los onclick=""
+      window.setFiltro = setFiltro;
+      window.renderizar = renderizar;
+      window.agregarAlCarrito = agregarAlCarrito;
+      window.cambiarCantidadCarrito = cambiarCantidadCarrito;
+      window.abrirCarrito = abrirCarrito;
+      window.cerrarCarrito = cerrarCarrito;
+      window.cerrarCarritoFondo = cerrarCarritoFondo;
+      window.enviarPedidoWhatsApp = enviarPedidoWhatsApp;
+
+      cargarCarritoLocal();
+      cargarCatalogo();
+    </script>
+  </body>
+</html>

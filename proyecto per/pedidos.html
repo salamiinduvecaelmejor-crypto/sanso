@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#f97316" />
+    <title>Pedidos - Sanso Supply</title>
+    <style>
+      :root {
+        --primary: #f97316;
+        --primary-dark: #ea580c;
+        --primary-soft: #fff7ed;
+        --accent: #16a34a;
+        --accent-soft: #dcfce7;
+        --bg: #fffaf5;
+        --card: #ffffff;
+        --text: #1c1917;
+        --muted: #57534e;
+        --danger: #dc2626;
+        --border: #fed7aa;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding-bottom: 40px;
+      }
+
+      header {
+        background: var(--primary);
+        color: #ffffff;
+        padding: 16px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .header-top h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-btn {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 10px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .badge-count {
+        background: #ffffff;
+        color: var(--primary-dark);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .contenedor {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .pedido-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+      }
+
+      .pedido-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+
+      .pedido-id {
+        font-weight: 800;
+        font-size: 1rem;
+        color: var(--primary-dark);
+      }
+
+      .pedido-total {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 3px 10px;
+        border-radius: 8px;
+      }
+
+      .cliente-box {
+        background: var(--primary-soft);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        margin-bottom: 10px;
+      }
+
+      .items-list {
+        margin: 0 0 12px;
+        padding-left: 18px;
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+
+      .items-list li {
+        margin-bottom: 4px;
+      }
+
+      .pedido-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+      }
+
+      .fecha-meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .estado-select {
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-weight: 700;
+        font-size: 0.85rem;
+        background: #ffffff;
+        color: var(--text);
+      }
+
+      .vacio {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 16px;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(28, 25, 23, 0.55);
+        display: none;
+        align-items: flex-end;
+        z-index: 40;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-sheet {
+        background: #ffffff;
+        width: 100%;
+        border-radius: 20px 20px 0 0;
+        padding: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 12px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      .btn-submit {
+        width: 100%;
+        padding: 13px;
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: #ffffff;
+        padding: 10px 18px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        z-index: 50;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-top">
+        <h1>📦 Pedidos de Clientes</h1>
+        <div class="header-actions">
+          <a class="nav-btn" href="index.html">✏️ Inventario</a>
+          <button class="nav-btn" onclick="cargarPedidos()">
+            ↻ Actualizar
+          </button>
+          <span class="badge-count" id="totalPedidos">0 pedidos</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="contenedor" id="listaPedidos">
+      <p class="vacio">Cargando pedidos...</p>
+    </main>
+
+    <div class="modal-backdrop" id="pinModal">
+      <div class="modal-sheet">
+        <div class="form-group">
+          <label>🔐 PIN de trabajador para ver pedidos</label>
+          <input
+            type="password"
+            id="pinInput"
+            class="form-control"
+            inputmode="numeric"
+            placeholder="Ingresa el PIN"
+          />
+        </div>
+        <button class="btn-submit" onclick="confirmarPin()">
+          Entrar a pedidos
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const SUPABASE_URL = "https://bjeseariqvjtkspwugmq.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_ZkHR8_WCujEtrc_SA4NSug_2PLsILhs";
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Usa el mismo PIN que pusiste en index.html
+      const WORKER_PIN = "1234";
+      const PIN_STORAGE_KEY = "papeleria_worker_pin";
+      let pedidos = [];
+
+      function obtenerPin() {
+        return sessionStorage.getItem(PIN_STORAGE_KEY) || "";
+      }
+
+      function abrirPinModal() {
+        const inp = document.getElementById("pinInput");
+        inp.value = "";
+        document.getElementById("pinModal").classList.add("open");
+        setTimeout(() => inp.focus(), 100);
+      }
+
+      function confirmarPin() {
+        const pin = document.getElementById("pinInput").value.trim();
+        if (!pin) {
+          mostrarToast("Escribe el PIN");
+          return;
+        }
+        if (pin !== WORKER_PIN) {
+          mostrarToast("PIN incorrecto");
+          return;
+        }
+        sessionStorage.setItem(PIN_STORAGE_KEY, pin);
+        document.getElementById("pinModal").classList.remove("open");
+        cargarPedidos();
+      }
+
+      function formatearFecha(fechaIso) {
+        if (!fechaIso) return "";
+        const d = new Date(fechaIso);
+        if (isNaN(d.getTime())) return String(fechaIso);
+        return d.toLocaleString("es-DO", {
+          dateStyle: "short",
+          timeStyle: "short",
+        });
+      }
+
+      async function cargarPedidos() {
+        const pin = obtenerPin();
+        if (pin !== WORKER_PIN) {
+          abrirPinModal();
+          return;
+        }
+
+        try {
+          const { data, error } = await supabase
+            .from("pedidos")
+            .select("*")
+            .order("id", { ascending: false });
+
+          if (error) {
+            document.getElementById("listaPedidos").innerHTML =
+              `<p class="vacio">Error: ${escapeHTML(error.message)}</p>`;
+            return;
+          }
+
+          pedidos = data || [];
+          renderPedidos();
+        } catch (e) {
+          document.getElementById("listaPedidos").innerHTML =
+            `<p class="vacio">Error de conexión al cargar pedidos.</p>`;
+        }
+      }
+
+      async function cambiarEstado(id, estado) {
+        const pin = obtenerPin();
+        if (pin !== WORKER_PIN) {
+          abrirPinModal();
+          return;
+        }
+
+        try {
+          const { error } = await supabase
+            .from("pedidos")
+            .update({ estado })
+            .eq("id", Number(id));
+
+          if (error) {
+            mostrarToast("No se pudo actualizar: " + error.message);
+            return;
+          }
+
+          const p = pedidos.find((item) => Number(item.id) === Number(id));
+          if (p) p.estado = estado;
+          mostrarToast(`Pedido #${id}: ${estado}`);
+        } catch (e) {
+          mostrarToast("Error de conexión");
+        }
+      }
+
+      function renderPedidos() {
+        const cont = document.getElementById("listaPedidos");
+        document.getElementById("totalPedidos").textContent =
+          `${pedidos.length} pedidos`;
+
+        if (pedidos.length === 0) {
+          cont.innerHTML = `<p class="vacio">Aún no hay pedidos registrados.</p>`;
+          return;
+        }
+
+        const estados = ["Pendiente", "Preparando", "Entregado", "Cancelado"];
+
+        cont.innerHTML = pedidos
+          .map((p) => {
+            let items = [];
+            if (Array.isArray(p.items_json)) {
+              items = p.items_json;
+            } else if (typeof p.items_json === "string") {
+              try {
+                items = JSON.parse(p.items_json);
+              } catch (e) {
+                items = [];
+              }
+            }
+
+            const itemsHtml = items
+              .map(
+                (it) =>
+                  `<li><strong>${Number(it.cantidad)}x</strong> ${escapeHTML(it.nombre)} — $${Number(it.subtotal || it.precio * it.cantidad).toFixed(2)}</li>`,
+              )
+              .join("");
+
+            const opcionesEstado = estados
+              .map(
+                (st) =>
+                  `<option value="${st}" ${p.estado === st ? "selected" : ""}>${st}</option>`,
+              )
+              .join("");
+
+            return `
+          <article class="pedido-card">
+            <div class="pedido-top">
+              <span class="pedido-id">Pedido #${p.id}</span>
+              <span class="pedido-total">$${Number(p.total).toFixed(2)}</span>
+            </div>
+
+            <div class="cliente-box">
+              <div><strong>👤 Cliente:</strong> ${escapeHTML(p.cliente_nombre)}</div>
+              <div><strong>📞 Teléfono:</strong> ${escapeHTML(p.cliente_telefono)}</div>
+              <div><strong>✉️ Correo:</strong> ${escapeHTML(p.cliente_correo)}</div>
+              <div><strong>📍 Dirección:</strong> ${escapeHTML(p.cliente_direccion)}</div>
+              <div><strong>📅 Entrega:</strong> ${escapeHTML(p.fecha_entrega)}</div>
+            </div>
+
+            <ul class="items-list">
+              ${itemsHtml}
+            </ul>
+
+            <div class="pedido-footer">
+              <span class="fecha-meta">Recibido: ${escapeHTML(formatearFecha(p.creado_en))}</span>
+              <select class="estado-select" onchange="cambiarEstado(${p.id}, this.value)">
+                ${opcionesEstado}
+              </select>
+            </div>
+          </article>
+        `;
+          })
+          .join("");
+      }
+
+      function mostrarToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function escapeHTML(str) {
+        return String(str).replace(
+          /[&<>'"]/g,
+          (tag) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "'": "&#39;",
+              '"': "&quot;",
+            })[tag],
+        );
+      }
+
+      // Exponer funciones al ámbito global para los onclick="" y onchange=""
+      window.confirmarPin = confirmarPin;
+      window.cargarPedidos = cargarPedidos;
+      window.cambiarEstado = cambiarEstado;
+
+      cargarPedidos();
+    </script>
+  </body>
+</html>
